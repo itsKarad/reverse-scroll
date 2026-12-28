@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @ObservedObject var monitor: ScrollMonitor
+    @ObservedObject var login: LoginItem
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -28,12 +29,22 @@ struct SettingsView: View {
 
             Divider()
             HStack {
+                Toggle("Launch at login", isOn: Binding(
+                    get: { login.status == .enabled },
+                    set: { login.setEnabled($0) }
+                ))
+                .toggleStyle(.checkbox)
+                .disabled(login.status == .requiresApproval)
                 Spacer()
                 Button("Quit") { NSApp.terminate(nil) }
                     .keyboardShortcut("q")
                     .buttonStyle(.plain)
                     .foregroundStyle(.secondary)
                     .help("Quit Reverse Scroll")
+            }
+            if login.status == .requiresApproval || login.error != nil {
+                Button("Review Login Items…") { login.openSettings() }
+                    .help(login.error ?? "Allow Reverse Scroll to open at login")
             }
         }
         .frame(width: 260)

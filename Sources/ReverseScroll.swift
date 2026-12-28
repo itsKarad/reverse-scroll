@@ -5,6 +5,7 @@ import SwiftUI
 @MainActor
 final class ReverseScroll: NSObject, NSApplicationDelegate {
     private let monitor = ScrollMonitor()
+    private let login = LoginItem()
     private let popover = NSPopover()
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
 
@@ -24,7 +25,8 @@ final class ReverseScroll: NSObject, NSApplicationDelegate {
             button.action = #selector(togglePopover)
         }
         popover.behavior = .transient
-        popover.contentViewController = NSHostingController(rootView: SettingsView(monitor: monitor))
+        let settings = SettingsView(monitor: monitor, login: login)
+        popover.contentViewController = NSHostingController(rootView: settings)
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(wokeUp), name: NSWorkspace.didWakeNotification, object: nil
         )
@@ -32,6 +34,7 @@ final class ReverseScroll: NSObject, NSApplicationDelegate {
 
         let defaults = UserDefaults.standard
         if !defaults.bool(forKey: "didLaunch") {
+            if login.status == .notRegistered { login.setEnabled(true) }
             defaults.set(true, forKey: "didLaunch")
             if monitor.status == .needsPermission {
                 let prompt = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
@@ -62,6 +65,7 @@ final class ReverseScroll: NSObject, NSApplicationDelegate {
     private func showPopover() {
         guard let button = item.button else { return }
         monitor.refresh()
+        login.refresh()
         if #available(macOS 14, *) {
             NSApp.activate()
         } else {
