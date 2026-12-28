@@ -3,6 +3,7 @@ import AppKit
 @main
 struct ScrollTests {
     static func main() {
+        checkFilterScope()
         let suite = "ScrollTests." + UUID().uuidString
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
@@ -26,6 +27,23 @@ struct ScrollTests {
             }
         }
         print("Passed 160 scroll cases and preference round trips.")
+    }
+
+    static func checkFilterScope() {
+        var tap = CGEventTapInformation()
+        tap.tapPoint = .cgSessionEventTap
+        tap.options = .defaultTap
+        tap.enabled = true
+        tap.eventsOfInterest = 1 << CGEventType.scrollWheel.rawValue
+        precondition(hasOnlyScrollFilter([tap]))
+        precondition(!hasOnlyScrollFilter([]))
+        precondition(!hasOnlyScrollFilter([tap, tap]))
+        tap.enabled = false
+        precondition(!hasOnlyScrollFilter([tap]))
+        tap.enabled = true
+        tap.eventsOfInterest |= 1 << CGEventType.keyDown.rawValue
+        precondition(!hasOnlyScrollFilter([tap]))
+        print("Passed filter scope checks.")
     }
 
     static func check(_ directions: ScrollDirections, _ natural: Bool, _ amount: Int32,

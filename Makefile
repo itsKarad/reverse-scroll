@@ -25,5 +25,11 @@ app: .build/ReverseScroll .build/ReverseScroll.icns Resources/Info.plist
 .PHONY: test
 test:
 	@mkdir -p .build
-	$(SWIFTC) Sources/ScrollDirections.swift Tests/ScrollTests.swift -o .build/ScrollTests
+	$(SWIFTC) Sources/ScrollDirections.swift Tests/ScrollTests.swift Tests/FilterScope.swift -o .build/ScrollTests
 	.build/ScrollTests
+
+.PHONY: check-live
+check-live:
+	@mkdir -p .build
+	$(SWIFTC) Tests/LiveCheck.swift Tests/FilterScope.swift -o .build/LiveCheck
+	.build/LiveCheck
