@@ -1,39 +1,48 @@
 # Reverse Scroll
 
-Click the circled arrows in the menu bar. Each row sets the physical motion
-that takes you **down a page**. The defaults are **Down** for the mouse wheel
-and **Up** for a two-finger trackpad swipe. Changes take effect immediately
-and persist across logins. Horizontal scrolling and the system Natural
-Scrolling preference stay unchanged.
+Reverse Scroll is a Mac menu bar app that lets you set the scroll direction for your mouse and trackpad separately.
 
-**Launch at login** starts enabled. Uncheck it to start the app manually.
-**Quit** restores the system's scroll behavior until the next launch.
+By default, you can **roll the mouse wheel down** or **swipe up with two fingers** on the trackpad to move down a page.
+
+<img src="docs/scroll-settings.png" width="350" alt="Reverse Scroll settings with Mouse wheel set to Down, Trackpad set to Up, and Launch at login checked">
+
+## Install
+
+You'll need macOS 13 or later and Apple's Command Line Tools. If you don't have the tools, run `xcode-select --install` in Terminal.
+
+1. On GitHub, choose **Code → Download ZIP** and unzip the file. Skip this step if you already cloned the project.
+2. Open Terminal in the project folder and run these commands to build the app and show it in Finder.
+
+   ```sh
+   make
+   open -R ".build/Reverse Scroll.app"
+   ```
+
+3. Move **Reverse Scroll.app** to your Applications folder and open it.
+4. When macOS asks for permission, open **System Settings** and turn on **Reverse Scroll**. Look for **Accessibility** or **Device Control and Data Access** under **Privacy & Security**.
+
+If the app is missing from the list, click **+** and select **Reverse Scroll.app**. If you put it in your personal Applications folder, press **⌘ Shift G**, enter `~/Applications`, and press **Return** to find it.
+
+## Change how you scroll
+
+Click the **circled arrows** in the menu bar. For each device, choose the motion you want to use to move **down a page**. For example, choose **Up** next to **Mouse wheel** to reverse just the wheel.
+
+Changes take effect right away and are saved automatically. Horizontal scrolling and your Mac's Natural Scrolling setting stay the same.
+
+- **Launch at login** starts the app when you sign in. It's on by default.
+- **Quit** restores your Mac's usual scrolling until you reopen the app.
 
 ## Privacy
 
-Enable Reverse Scroll in **System Settings → Privacy & Security → Accessibility**.
-This is the only privacy permission the app requests.
-[macOS requires Accessibility for an active event filter](https://developer.apple.com/videos/play/wwdc2019/701/).
-The app subscribes only to scroll events in the current login session. It
-changes the vertical deltas in place without logging, storing, or sending
-input. It has no Input Monitoring request, network code, or privileged helper.
+Reverse Scroll needs [Accessibility permission](https://developer.apple.com/videos/play/wwdc2019/701/) to change scrolling across apps. It's the only privacy permission the app requests. The app handles only scroll events and never records or sends them anywhere.
 
-The filter uses gesture and momentum phases to identify trackpad scrolling.
-Some touch mice and third-party drivers report trackpad-style events and may
-follow the trackpad setting. Running another scroll reverser can cancel out
-the change.
+## Troubleshooting
 
-## Build and verify
+- **Nothing changes.** Check that Reverse Scroll is running and allowed in System Settings. After rebuilding, you may need to remove its old entry with **−** and add the new copy with **+**.
+- **The mouse follows the trackpad setting.** Some touch mice and drivers send the same gestures as a trackpad. Quit any other scroll utilities before testing again.
 
-On macOS 13 or later with the Xcode command line tools installed, run
-`make test` for the in-memory scroll tests and `make` for a locally signed
-`.build/Reverse Scroll.app`. Quit any running copy and copy the app to
-`~/Applications` before opening it. Local ad hoc signing means that after a
-rebuild you may have to remove the old Accessibility entry and add the
-installed copy again. To use an existing signing identity, pass
-`SIGN_IDENTITY="your identity"` to `make`.
+## For developers
 
-Run `make check-live` from the logged-in desktop to verify the installed
-app's event subscription. This test reads filter metadata without posting
-input. To test the controls by hand, scroll a long page with each device,
-change only one row, and verify that only that device changes direction.
+- `make test` checks the scroll directions and saved settings without changing how your Mac scrolls.
+- `make check-live` checks that the running app listens only for scroll events. It doesn't generate any input.
+- `make SIGN_IDENTITY="your identity"` builds with your own signing identity. By default, `make` signs the app locally.
