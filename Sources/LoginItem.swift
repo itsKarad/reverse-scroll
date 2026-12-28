@@ -6,6 +6,13 @@ final class LoginItem: ObservableObject {
     @Published private(set) var status = SMAppService.mainApp.status
     @Published private(set) var error: String?
 
+    func configureDefault() {
+        // On a fresh install, macOS can report a missing record as .notFound.
+        if status == .notRegistered || status == .notFound {
+            setEnabled(true)
+        }
+    }
+
     func refresh() {
         status = service.status
         if status == .enabled { error = nil }

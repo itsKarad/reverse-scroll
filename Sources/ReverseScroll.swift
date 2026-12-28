@@ -33,9 +33,9 @@ final class ReverseScroll: NSObject, NSApplicationDelegate {
         monitor.refresh()
 
         let defaults = UserDefaults.standard
-        if !defaults.bool(forKey: "didLaunch") {
-            if login.status == .notRegistered { login.setEnabled(true) }
-            defaults.set(true, forKey: "didLaunch")
+        if !defaults.bool(forKey: "didConfigureLogin") {
+            login.configureDefault()
+            defaults.set(true, forKey: "didConfigureLogin")
             if monitor.status == .needsPermission {
                 let prompt = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
                 AXIsProcessTrustedWithOptions([prompt: true] as CFDictionary)
